@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_app_id" translatable="false">1:696573055253:android:4e18cf4fc7691c01</string>
+    <string name="google_api_key" translatable="false">AIzaSyCFOEE_lHivi63vY7mvQxCSIAYGAMs0R1U</string>
+    <string name="project_id" translatable="false">smartschool-webtop</string>
+    <string name="gcm_defaultSenderId" translatable="false">696573055253</string>
+</resources>

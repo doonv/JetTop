@@ -97,6 +97,12 @@ interface WebtopApi {
         @Body body: GradesRequest,
         @Header("Cookie") cookie: String
     ): ApiResponse<List<Grade>>
+
+    @POST("server/api/user/setRegistrationId")
+    suspend fun registerNotifications(
+        @Body body: PushRegistrationRequest,
+        @Header("Cookie") cookie: String
+    ): ApiResponse<Boolean?>
 }
 
 /**

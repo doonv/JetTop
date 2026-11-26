@@ -67,6 +67,8 @@
     <string name="fix_message_contrast">תקן ניגודיות בהודעות</string>
     <string name="fix_message_contrast_description">שנה צבעים שמקשים על הקריאה, במיוחד במצב כהה.</string>
     <string name="dates">תאריכים</string>
+    <string name="notifications">התראות</string>
+    <string name="notifications_description">קבלת הודעות ועדכונים מבית הספר. הפעלת האפשרות עשויה להעביר את ההתראות מהאפליקציה הרשמית של וובטופ ל־JetTop.</string>
     <string name="date_type_gregorian">לועזי</string>
     <string name="date_type_hebrew">עברי</string>
 </resources>

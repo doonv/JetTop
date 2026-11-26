@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import doonv.jettop.data.Settings
 import doonv.jettop.data.settingsDataStore
+import doonv.jettop.updateFirebaseNotificationRegistration
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
@@ -15,6 +16,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSettings(transform: (Settings) -> Settings) {
         viewModelScope.launch {
             store.updateData(transform)
+        }
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            store.updateData { it.copy(notificationsEnabled = enabled) }
+            getApplication<Application>().updateFirebaseNotificationRegistration()
         }
     }
 }

@@ -1,5 +1,9 @@
 package doonv.jettop.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,11 +81,29 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, modifier: Modifier
 
 @Composable
 fun SettingsList(settings: Settings, vm: SettingsViewModel) {
+    val requestNotificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) vm.setNotificationsEnabled(true)
+    }
+
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
+        SwitchSetting(
+            title = stringResource(R.string.notifications),
+            checked = settings.notificationsEnabled,
+            onCheckedChange = { enabled ->
+                if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    vm.setNotificationsEnabled(enabled)
+                }
+            },
+            description = stringResource(R.string.notifications_description)
+        )
         SwitchSetting(
             stringResource(R.string.use_system_font),
             settings.useSystemFont,

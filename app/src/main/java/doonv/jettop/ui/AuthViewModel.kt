@@ -8,6 +8,7 @@ import doonv.jettop.data.ApiClient
 import doonv.jettop.data.LoginData
 import doonv.jettop.data.LoginRequest
 import doonv.jettop.data.loginDataStore
+import doonv.jettop.updateFirebaseNotificationRegistration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,6 +60,7 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
                 if (resp.status && data.token.isNotBlank() && data.institutionCode != 0) {
                     store.updateData { data }
                     _login.value = AuthState.LoggedOut()
+                    getApplication<Application>().updateFirebaseNotificationRegistration()
                 } else {
                     _login.value = AuthState.LoggedOut(
                         error = resp.message ?: resp.errorDescription

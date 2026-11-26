@@ -67,6 +67,9 @@
     <string name="fix_message_contrast">Fix contrast in messages</string>
     <string name="fix_message_contrast_description">Adjusts colors that are hard to read, especially in dark mode.</string>
     <string name="dates">Dates</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_description">Receive messages and school updates. Enabling this may move notifications from the official WebTop app to JetTop.</string>
     <string name="date_type_gregorian">Gregorian</string>
     <string name="date_type_hebrew">Hebrew</string>
+    <string name="webtop_notifications">Webtop notifications</string>
 </resources>
