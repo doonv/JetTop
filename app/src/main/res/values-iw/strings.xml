@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="error_message">שגיאה</string>
-    <string name="retry">נסו שוב</string>
+    <string name="retry">נסה שוב</string>
     <string name="no_data">אין נתונים</string>
     <string name="no_lessons">אין שיעורים ביום זה.</string>
     <string-array name="days">
@@ -20,10 +20,10 @@
     <string name="login_password">סיסמה</string>
     <string name="login_forgot_password">שכחת שם משתמש/סיסמה?</string>
     <string name="login_button">כניסה</string>
-    <string name="login_reset_unimplemented">איפוס סיסמה אינו נתמך עדיין. השתמשו באפליקציה הרשמית או באתר.</string>
+    <string name="login_reset_unimplemented">איפוס סיסמה אינו נתמך עדיין. השתמש באפליקציה הרשמית או באתר.</string>
     <string name="login_error_invalid">שם המשתמש או הסיסמה שגויים.</string>
-    <string name="login_error_network">שגיאת רשת, נסו שוב.</string>
-    <string name="login_error_missing_details">פרטי החשבון חסרים, אנא התחברו שוב.</string>
+    <string name="login_error_network">שגיאת רשת, נסה שוב.</string>
+    <string name="login_error_missing_details">פרטי החשבון חסרים, אנא התחבר שוב.</string>
     <string name="greeting_morning">בוקר טוב, %1$s</string>
     <string name="just_now">רק עכשיו</string>
     <string name="last_updated">עודכן לאחרונה: %1$s.</string>
@@ -59,7 +59,7 @@
     <string name="highest_grade">הציון הגבוה ביותר</string>
     <string name="lowest_grade">הציון הנמוך ביותר</string>
     <string name="settings">הגדרות</string>
-    <string name="use_system_font">שימוש בגופן המערכת</string>
+    <string name="use_system_font">השתמש בגופן המערכת</string>
     <string name="use_system_font_description">ייתכן שגופן המערכת אינו תומך בכל משקלי הגופן ושהטקסט לא יוצג כראוי.</string>
     <string name="dates">תאריכים</string>
     <string name="date_type_gregorian">לועזי</string>
