@@ -88,6 +88,12 @@ fun SettingsList(settings: Settings, vm: SettingsViewModel) {
             { enabled -> vm.updateSettings { it.copy(useSystemFont = enabled) } },
             description = stringResource(R.string.use_system_font_description)
         )
+        SwitchSetting(
+            stringResource(R.string.fix_message_contrast),
+            settings.fixContrast,
+            { enabled -> vm.updateSettings { it.copy(fixContrast = enabled) } },
+            description = stringResource(R.string.fix_message_contrast_description)
+        )
         ToggleGroupSetting(
             stringResource(R.string.dates),
             DateType.entries,

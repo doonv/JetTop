@@ -11,17 +11,31 @@ import doonv.jettop.data.ApiClient
 import doonv.jettop.data.AttachedFile
 import doonv.jettop.data.MessageDetails
 import doonv.jettop.data.MessageDetailsRequest
+import doonv.jettop.data.Settings
 import doonv.jettop.data.loginDataStore
+import doonv.jettop.data.settingsDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
 
 class MessageDetailsViewModel(private val app: Application) : AndroidViewModel(app) {
     private val store = app.applicationContext.loginDataStore
     val state: StateFlow<UiState<MessageDetails>> field =
-        MutableStateFlow<UiState<MessageDetails>>(UiState.Loading)
+    MutableStateFlow<UiState<MessageDetails>>(UiState.Loading)
+
+    val fixContrast: StateFlow<Boolean> = app.settingsDataStore.data
+        .map { it.fixContrast }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            initialValue = Settings().fixContrast,
+        )
+
     fun load(messageId: String) {
         viewModelScope.launch {
             state.value = UiState.Loading

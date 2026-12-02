@@ -32,6 +32,7 @@ enum class DateType(@param:StringRes val resource: Int) {
 
 @Serializable
 data class Settings(
+    val fixContrast: Boolean = true,
     val useSystemFont: Boolean = false,
     val dateType: DateType = DateType.Gregorian,
 )

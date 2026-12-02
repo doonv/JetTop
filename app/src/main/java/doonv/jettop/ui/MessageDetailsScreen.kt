@@ -11,17 +11,16 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,12 +38,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import doonv.jettop.R
 import doonv.jettop.data.MessageDetails
 import doonv.jettop.ui.components.UiStateContent
 import doonv.jettop.ui.theme.Symbols
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MessageDetailsScreen(
     modifier: Modifier = Modifier,
@@ -52,7 +51,7 @@ fun MessageDetailsScreen(
     onBack: () -> Unit,
     messageId: String
 ) {
-    val state by vm.state.collectAsState()
+    val state by vm.state.collectAsStateWithLifecycle()
     Scaffold(
         modifier,
         topBar = {
@@ -107,6 +106,8 @@ private fun MessageDetailsSuccess(
     val scrollState = rememberScrollState()
     val context = LocalContext.current
     val defaultLayoutDirection = LocalLayoutDirection.current
+    val fixContrast by vm.fixContrast.collectAsStateWithLifecycle()
+
     SelectionContainer {
         Column(
             Modifier
@@ -120,9 +121,10 @@ private fun MessageDetailsSuccess(
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.ContentOrRtl),
             )
+            val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             Card(
                 Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                colors = CardDefaults.cardColors(containerColor = containerColor)
             ) {
                 Column(Modifier.padding(8.dp), Arrangement.spacedBy(16.dp)) {
                     SelectionContainer {
@@ -158,13 +160,20 @@ private fun MessageDetailsSuccess(
                         }
                     }
 
-                    val body = remember(message.messageContent) {
+                    val parsedBody = remember(message.messageContent) {
                         val raw = message.messageContent.orEmpty().trim()
                         runCatching { AnnotatedString.fromHtml(raw) }.getOrElse {
                             AnnotatedString(
                                 raw
                             )
                         }
+                    }
+                    val contentColor = LocalContentColor.current
+                    val body = remember(parsedBody, contentColor, containerColor, fixContrast) {
+                        if (fixContrast)
+                            parsedBody.fixContrast(contentColor, containerColor)
+                        else
+                            parsedBody
                     }
                     Text(
                         body,

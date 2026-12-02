@@ -61,6 +61,8 @@
     <string name="settings">הגדרות</string>
     <string name="use_system_font">השתמש בגופן המערכת</string>
     <string name="use_system_font_description">ייתכן שגופן המערכת אינו תומך בכל משקלי הגופן ושהטקסט לא יוצג כראוי.</string>
+    <string name="fix_message_contrast">תקן ניגודיות בהודעות</string>
+    <string name="fix_message_contrast_description">שנה צבעים שמקשים על הקריאה, במיוחד במצב כהה.</string>
     <string name="dates">תאריכים</string>
     <string name="date_type_gregorian">לועזי</string>
     <string name="date_type_hebrew">עברי</string>
