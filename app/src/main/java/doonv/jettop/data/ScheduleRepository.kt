@@ -22,11 +22,7 @@ class ScheduleRepository(
         // When our token is expired, WebTop's backend returns an empty week with no lessons.
         // I don't think this is distinguishable from an actual valid empty week,
         // so we call the checkToken API to make sure.
-        val isEmpty = days.all { day ->
-            day.hoursData.all {
-                it.schedule.isEmpty() && it.events.isEmpty() && it.exams.isEmpty()
-            }
-        }
+        val isEmpty = days.all { day -> day.hoursData.all { it.isEmpty } }
         if (isEmpty && !api.checkToken(cookie).data) throw TokenExpiredException()
 
         val cached = Cached(data = days, updatedAt = System.currentTimeMillis())
