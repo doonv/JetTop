@@ -1,15 +1,13 @@
 package doonv.jettop.ui.studentcard
 
-import android.icu.text.DateFormat
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import androidx.navigation.toRoute
 import doonv.jettop.data.LoginData
 import kotlinx.serialization.Serializable
-import java.util.GregorianCalendar
 
 fun NavGraphBuilder.studentCardGraph(
     navController: NavHostController,
@@ -28,11 +26,14 @@ fun NavGraphBuilder.studentCardGraph(
                 onNavigate = { route -> navController.navigate(route) },
             )
         }
-        composable<StudentCardRoute.DisciplineEvents> {
+        composable<StudentCardRoute.DisciplineEvents> { entry ->
+            val route = entry.toRoute<StudentCardRoute.DisciplineEvents>()
+
             DisciplineEventsScreen(
                 modifier = modifier,
                 vm = eventsVm,
                 onBack = onBack,
+                route = route,
             )
         }
 
@@ -60,7 +61,11 @@ sealed interface StudentCardRoute {
     data object Menu : StudentCardRoute
 
     @Serializable
-    data object DisciplineEvents : StudentCardRoute
+    data class DisciplineEvents(
+        val highlightCode: Int? = null,
+        val highlightDate: String? = null,
+        val highlightHour: Int? = null,
+    ) : StudentCardRoute
 
     @Serializable
     data object NonLessonEvents : StudentCardRoute

@@ -60,7 +60,7 @@ data class EventType(
 
 @Serializable
 data class DisciplineEvent(
-    @SerialName("eventID") val eventId: Int? = null,
+    @SerialName("eventID") val eventId: Int,
     val eventType: String,
     val eventCode: Int? = null,
     val eventDate: LocalDateTime,

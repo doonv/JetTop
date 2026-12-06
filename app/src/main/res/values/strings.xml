@@ -71,5 +71,11 @@
     <string name="notifications_description">Receive messages and school updates. Enabling this may move notifications from the official WebTop app to JetTop.</string>
     <string name="date_type_gregorian">Gregorian</string>
     <string name="date_type_hebrew">Hebrew</string>
-    <string name="webtop_notifications">Webtop notifications</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_grades">Grades</string>
+    <string name="channel_schedule">Schedule</string>
+    <string name="channel_other">Other</string>
+    <string name="unknown_notification">This notification URL isn\'t handled yet, please copy the URL and report it on GitHub.</string>
+    <string name="copy">Copy</string>
+    <string name="notification_url">Notification URL</string>
 </resources>

@@ -1,5 +1,7 @@
 package doonv.jettop.ui.studentcard
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -28,9 +31,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -43,13 +54,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import doonv.jettop.R
 import doonv.jettop.data.DisciplineEvent
 import doonv.jettop.data.DisciplineEvents
-import doonv.jettop.ui.UiState
 import doonv.jettop.ui.components.ExpressivePullToRefreshBox
 import doonv.jettop.ui.components.TitleContentCard
 import doonv.jettop.ui.components.UiStateContent
 import doonv.jettop.ui.rememberFullDateFormatter
 import doonv.jettop.ui.theme.Symbols
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 
@@ -59,6 +71,7 @@ fun DisciplineEventsScreen(
     modifier: Modifier = Modifier,
     vm: DisciplineEventsViewModel,
     onBack: () -> Unit,
+    route: StudentCardRoute.DisciplineEvents,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     Scaffold(
@@ -98,15 +111,18 @@ fun DisciplineEventsScreen(
             modifier = Modifier.padding(innerPadding),
         ) {
             UiStateContent(state = state, onRetry = vm::refresh) { events ->
-                DisciplineEventsSuccess(events)
+                DisciplineEventsSuccess(events, route)
             }
         }
     }
 }
 
+private val webTopDate = LocalDate.Format { day(); char('/'); monthNumber(); char('/'); year() }
+
 @Composable
 private fun DisciplineEventsSuccess(
     events: DisciplineEvents,
+    route: StudentCardRoute.DisciplineEvents,
 ) {
     val grouped = remember(events) {
         events.disciplineEvents
@@ -115,13 +131,46 @@ private fun DisciplineEventsSuccess(
             .toList()
     }
 
+    var highlightHandled by rememberSaveable { mutableStateOf(false) }
+    val target = if (highlightHandled) {
+        null
+    } else {
+        remember(
+            events,
+            route.highlightDate,
+            route.highlightHour,
+            route.highlightCode
+        ) {
+            // WebTop in their genius forgot to put the event id in the tap url...
+            // At least they added enough metadata to match from
+            events.disciplineEvents.firstOrNull {
+                it.hourNum == route.highlightHour
+                        && it.eventDate.date.format(webTopDate) == route.highlightDate
+                        && it.eventCode == route.highlightCode
+            }
+        }
+    }
+
+    val listState = rememberLazyListState()
+    if (target != null) {
+        LaunchedEffect(target) {
+            val targetGroup = grouped.indexOfFirst { (_, events) ->
+                events.contains(target)
+            }
+            check(targetGroup != -1)
+
+            listState.scrollToItem(targetGroup)
+        }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(grouped) { (date, events) ->
-            DisciplineEventsCard(date, events)
+            DisciplineEventsCard(date, events, target, { highlightHandled = true })
         }
 
         item {
@@ -133,7 +182,9 @@ private fun DisciplineEventsSuccess(
 @Composable
 fun DisciplineEventsCard(
     date: LocalDate?,
-    events: List<DisciplineEvent>
+    events: List<DisciplineEvent>,
+    target: DisciplineEvent?,
+    onHighlightFinished: () -> Unit,
 ) {
     val formatter = rememberFullDateFormatter()
     val defaultLayoutDirection = LocalLayoutDirection.current
@@ -155,7 +206,29 @@ fun DisciplineEventsCard(
                 events.forEachIndexed { index, event ->
                     if (index != 0)
                         HorizontalDivider()
-                    Column {
+                    val modifier = if (target != null && event.eventId == target.eventId) {
+                        val alpha = remember { Animatable(0f) }
+                        LaunchedEffect(Unit) {
+                            repeat(3) {
+                                alpha.animateTo(0.25f, tween(250))
+                                alpha.animateTo(0f, tween(250))
+                            }
+                            onHighlightFinished()
+                        }
+                        val color = MaterialTheme.colorScheme.primary
+                        Modifier.drawBehind {
+                            val inset = 5.dp.toPx()
+                            drawRoundRect(
+                                color = color.copy(alpha = alpha.value),
+                                topLeft = Offset(-inset, -inset),
+                                size = Size(size.width + inset * 2, size.height + inset * 2),
+                                cornerRadius = CornerRadius(12.dp.toPx()),
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+                    Column(modifier) {
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                                 Row(Modifier.alignByBaseline(), Arrangement.spacedBy(4.dp)) {

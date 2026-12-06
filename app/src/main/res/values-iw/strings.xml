@@ -71,4 +71,11 @@
     <string name="notifications_description">קבלת הודעות ועדכונים מבית הספר. הפעלת האפשרות עשויה להעביר את ההתראות מהאפליקציה הרשמית של וובטופ ל־JetTop.</string>
     <string name="date_type_gregorian">לועזי</string>
     <string name="date_type_hebrew">עברי</string>
+    <string name="channel_messages">הודעות</string>
+    <string name="channel_grades">ציונים</string>
+    <string name="channel_schedule">מערכת שעות</string>
+    <string name="channel_other">אחר</string>
+    <string name="unknown_notification">כתובת ההתראה הזו עדיין לא נתמכת. נא להעתיק את הכתובת ולדווח עליה ב־GitHub.</string>
+    <string name="copy">העתקה</string>
+    <string name="notification_url">כתובת ההתראה</string>
 </resources>

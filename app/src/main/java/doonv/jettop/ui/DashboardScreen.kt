@@ -326,7 +326,7 @@ private fun DashboardDisciplineCard(events: DisciplineEvents) {
             .take(3)
             .toList()
     }
-    DisciplineEventsCard(null, latest)
+    DisciplineEventsCard(null, latest, null, {})
 }
 
 @Composable

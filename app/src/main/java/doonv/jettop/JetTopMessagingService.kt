@@ -7,8 +7,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -28,14 +30,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
 
 private const val TAG = "JetTopFCM"
-private const val CHANNEL_ID = "webtop_notifications"
+
+enum class Channel(val id: String, @param:StringRes val channelName: Int, val importance: Int) {
+    Messages("messages", R.string.channel_messages, NotificationManager.IMPORTANCE_HIGH),
+    Events("discipline_events", R.string.discipline_events, NotificationManager.IMPORTANCE_HIGH),
+    //    Schedule("schedule", R.string.channel_schedule, NotificationManager.IMPORTANCE_HIGH),
+//    Grades("grades", R.string.channel_grades, NotificationManager.IMPORTANCE_DEFAULT),
+    Other("other", R.string.channel_other, NotificationManager.IMPORTANCE_HIGH),
+}
 
 private val registrationMutex = Mutex()
 
 // Firebase may stop the service as soon as the callback returns.
 private val registrationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+private const val ACTION_RECEIVE = "com.google.android.c2dm.intent.RECEIVE"
 
 @Suppress("MissingFirebaseInstanceTokenRefresh")
 class JetTopMessagingService : FirebaseMessagingService() {
@@ -58,36 +71,56 @@ class JetTopMessagingService : FirebaseMessagingService() {
         }
     }
 
+    override fun handleIntent(intent: Intent?) {
+        // Pushes with gcm.n.e are displayed by Firebase directly,
+        // we want to do our own stuff with onMessageReceived, so we remove it.
+        if (intent?.action == ACTION_RECEIVE) {
+            intent.removeExtra("gcm.n.e")
+            intent.removeExtra("gcm.notification.e")
+        }
+        super.handleIntent(intent)
+    }
+
     @SuppressLint("MissingPermission") // areNotificationsEnabled() is false when POST_NOTIFICATIONS is denied.
     override fun onMessageReceived(message: RemoteMessage) {
         val manager = NotificationManagerCompat.from(this)
         if (!manager.areNotificationsEnabled()) return
         val title = message.data["title"] ?: return
         val body = message.data["message"] ?: return
+        val url = message.data["url"] ?: return
+        val code = message.messageId.hashCode()
+        val destination = NotificationDestination.parse(url)
 
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                getString(R.string.webtop_notifications),
-                NotificationManager.IMPORTANCE_DEFAULT
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        Channel.entries.forEach { channel ->
+            notificationManager.createNotificationChannel(
+                NotificationChannel(
+                    channel.id,
+                    getString(channel.channelName),
+                    channel.importance
+                )
             )
-        )
+        }
 
         val openApp = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java),
+            this, code,
+            Intent(this, MainActivity::class.java)
+                .setData(url.toUri()),
             PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_chat)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setContentIntent(openApp)
-            .setAutoCancel(true)
-            .build()
-        manager.notify(message.messageId.hashCode(), notification)
+        val notification =
+            NotificationCompat.Builder(this, destination.channel.id)
+                .setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentIntent(openApp)
+                .setAutoCancel(true)
+                .build()
+        manager.notify(code, notification)
+
+        if (destination is NotificationDestination.Unknown) recordUnknownUrl(url)
     }
 }
 
@@ -115,5 +148,17 @@ internal suspend fun Context.updateFirebaseNotificationRegistration() {
             if (e is CancellationException) throw e
             Log.w(TAG, "Could not update Firebase notification registration", e)
         }
+    }
+}
+
+private fun Context.recordUnknownUrl(url: String) {
+    val dir = getExternalFilesDir(null) ?: return
+    val entry = JSONObject()
+        .put("receivedAt", System.currentTimeMillis())
+        .put("url", url)
+    try {
+        File(dir, "unknown_urls.jsonl").appendText("$entry\n")
+    } catch (e: IOException) {
+        Log.w(TAG, "Could not record unknown notification URL", e)
     }
 }

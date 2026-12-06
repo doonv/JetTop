@@ -1,6 +1,8 @@
 package doonv.jettop
 
 import android.app.Application
+import android.content.ClipData
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,15 +20,22 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -72,10 +81,12 @@ import doonv.jettop.ui.MessagesScreen
 import doonv.jettop.ui.MessagesViewModel
 import doonv.jettop.ui.SettingsScreen
 import doonv.jettop.ui.SettingsViewModel
+import doonv.jettop.ui.UiState
 import doonv.jettop.ui.studentcard.DisciplineEventsViewModel
 import doonv.jettop.ui.studentcard.OngoingGradesViewModel
 import doonv.jettop.ui.studentcard.PupilCardSettingsViewModel
 import doonv.jettop.ui.studentcard.StudentCardGraph
+import doonv.jettop.ui.studentcard.StudentCardRoute
 import doonv.jettop.ui.studentcard.studentCardGraph
 import doonv.jettop.ui.theme.JetTopTheme
 import doonv.jettop.ui.theme.Symbols
@@ -121,8 +132,14 @@ val LocalDateType = compositionLocalOf {
 }
 
 class MainActivity : ComponentActivity() {
+    private var pendingDestination by mutableStateOf<NotificationDestination?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) {
+            intent.data?.let { pendingDestination = NotificationDestination.parse(it.toString()) }
+        }
         lifecycleScope.launch {
             applicationContext.updateFirebaseNotificationRegistration()
         }
@@ -145,24 +162,40 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        is AuthState.LoggedIn -> HomeScaffold(s.login, settingsVm)
+                        is AuthState.LoggedIn -> HomeScaffold(
+                            s.login,
+                            settingsVm,
+                            pendingDestination,
+                            { pendingDestination = null })
                     }
                 }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        intent.data?.let { pendingDestination = NotificationDestination.parse(it.toString()) }
+        super.onNewIntent(intent)
+    }
 }
 
 @Composable
-fun HomeScaffold(loginData: LoginData, settingsVm: SettingsViewModel) {
+fun HomeScaffold(
+    loginData: LoginData,
+    settingsVm: SettingsViewModel,
+    pendingDestination: NotificationDestination?,
+    onDestinationHandled: () -> Unit
+) {
     val navController = rememberNavController()
     val countersVm: MenuCountersViewModel = viewModel()
+    val host = remember { SnackbarHostState() }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         // Don't add any window insets here so we don't have to deal with them when
         // we add a top bar in MessagesScreen
         contentWindowInsets = WindowInsets(),
+        snackbarHost = { SnackbarHost(host) },
         bottomBar = { HomeBottomBar(navController, countersVm) },
     ) { innerPadding ->
         val modifier = Modifier
@@ -261,6 +294,60 @@ fun HomeScaffold(loginData: LoginData, settingsVm: SettingsViewModel) {
             )
         }
 
+        val clipboard = LocalClipboard.current
+        val unknownNotificationText = stringResource(R.string.unknown_notification)
+        val copyText = stringResource(R.string.copy)
+        val notificationUrlLabel = stringResource(R.string.notification_url)
+        LaunchedEffect(pendingDestination) {
+            when (pendingDestination) {
+                null -> {
+                    return@LaunchedEffect
+                }
+
+                is NotificationDestination.Message -> {
+                    navController.navigate(MessageInbox) {
+                        popUpTo(navController.graph.findStartDestination().id)
+                        launchSingleTop = true
+                    }
+                    pendingDestination.id?.let {
+                        navController.navigate(MessageDetailsPage(it))
+                    }
+                }
+
+                is NotificationDestination.Event -> {
+                    navController.navigate(StudentCardRoute.Menu) {
+                        popUpTo(navController.graph.findStartDestination().id)
+                        launchSingleTop = true
+                    }
+                    navController.navigate(
+                        StudentCardRoute.DisciplineEvents(
+                            highlightCode = pendingDestination.eventCode,
+                            highlightDate = pendingDestination.date,
+                            highlightHour = pendingDestination.hour,
+                        )
+                    )
+                }
+
+                is NotificationDestination.Unknown -> {
+                    val result = host.showSnackbar(unknownNotificationText, copyText)
+                    when (result) {
+                        SnackbarResult.ActionPerformed -> {
+                            clipboard.setClipEntry(
+                                ClipEntry(
+                                    ClipData.newPlainText(
+                                        notificationUrlLabel,
+                                        pendingDestination.redactedUrl()
+                                    )
+                                )
+                            )
+                        }
+
+                        SnackbarResult.Dismissed -> {}
+                    }
+                }
+            }
+            onDestinationHandled()
+        }
     }
 }
 
@@ -279,8 +366,7 @@ private fun NavGraphBuilder.messagesGraph(
                     countersVm.refresh()
                 },
                 onMessageClick = { message ->
-                    if (!message.isRead) countersVm.markRead()
-                    messagesVm.markRead(message.messageId)
+                    if (message.isRead) messagesVm.markLocallyRead(message.messageId)
                     navController.navigate(MessageDetailsPage(id = message.messageId))
                 }
             )
@@ -288,6 +374,14 @@ private fun NavGraphBuilder.messagesGraph(
         composable<MessageDetailsPage> { entry ->
             val route = entry.toRoute<MessageDetailsPage>()
             val vm: MessageDetailsViewModel = viewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val loaded = state is UiState.Success
+            LaunchedEffect(route.id, loaded) {
+                if (!loaded) return@LaunchedEffect
+                val newRead = messagesVm.markLocallyRead(route.id)
+                if (newRead)
+                    countersVm.markOneRead()
+            }
             MessageDetailsScreen(
                 modifier = modifier,
                 vm = vm,

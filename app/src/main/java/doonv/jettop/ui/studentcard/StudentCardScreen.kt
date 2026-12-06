@@ -74,7 +74,7 @@ fun StudentCardScreen(
                 MenuTile(
                     R.string.discipline_events,
                     Symbols.Filled.EventNote32,
-                    StudentCardRoute.DisciplineEvents
+                    StudentCardRoute.DisciplineEvents()
                 ),
                 MenuTile(
                     R.string.non_discipline_events,

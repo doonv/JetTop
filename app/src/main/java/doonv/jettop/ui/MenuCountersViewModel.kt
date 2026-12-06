@@ -54,7 +54,7 @@ class MenuCountersViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Mark a message as read, decrementing the counter
      */
-    fun markRead() {
+    fun markOneRead() {
         unreadMessages.update { it?.minus(1)?.coerceAtLeast(0) }
     }
 }
