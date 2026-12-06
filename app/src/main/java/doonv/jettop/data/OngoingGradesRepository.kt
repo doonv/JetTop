@@ -4,7 +4,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 typealias GradeData = Map<Int, Map<Int, List<Grade>>>
 
@@ -51,7 +50,7 @@ class OngoingGradesRepository(
         login: LoginData,
         getData: (Int, List<Grade>) -> GradeData
     ): Cached<GradeData> {
-        val response = api.getGrades(
+        val data = api.getGrades(
             GradesRequest(
                 studentID = login.userId,
     //                weekIndex = TODO(),
@@ -65,11 +64,9 @@ class OngoingGradesRepository(
                 moduleID = settings.modulesList.find { it.universalTitle == "grades" }?.id!!, // FIXME: This is dumb
             ),
             login.cookie()
-        )
-        if (!response.status)
-            throw IOException(response.message ?: "API returned status=false")
+        ).dataOrThrow()
         val cached = Cached(
-            data = getData(division, response.data),
+            data = getData(division, data),
             updatedAt = System.currentTimeMillis()
         )
         cache.save(cached)

@@ -2,6 +2,7 @@ package doonv.jettop.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.io.IOException
 
 @Serializable
 data class ApiResponse<T>(
@@ -12,6 +13,12 @@ data class ApiResponse<T>(
     val errorDescription: String? = null,
     val errorHTML: String? = null
 )
+
+/** Returns [ApiResponse.data], or throws an [IOException] if the API reported `status=false`. */
+fun <T> ApiResponse<T>.dataOrThrow(): T {
+    if (!status) throw IOException(message ?: errorDescription ?: "API returned status=false")
+    return data
+}
 
 @Serializable
 data class MenuCounters(

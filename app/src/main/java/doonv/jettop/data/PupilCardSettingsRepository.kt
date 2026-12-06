@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class PupilCardSettingsRepository(
     private val api: WebtopApi = ApiClient.api,
@@ -24,18 +23,16 @@ class PupilCardSettingsRepository(
     }
 
     suspend fun refresh(login: LoginData): Cached<PupilCardSettings> = withContext(Dispatchers.IO) {
-        val response = api.getPupilCardSettings(
+        val data = api.getPupilCardSettings(
             PupilCardSettingsRequest(),
             login.cookie()
-        )
-        if (!response.status)
-            throw IOException(response.message ?: "API returned status=false")
+        ).dataOrThrow()
 
         val cached = Cached(
-            data = response.data,
+            data = data,
             updatedAt = System.currentTimeMillis()
         )
-        saveYear(response.data.currentStudyYear, response.data)
+        saveYear(data.currentStudyYear, data)
         cache.save(cached)
         events.value = cached
         cached
@@ -53,14 +50,12 @@ class PupilCardSettingsRepository(
     }
 
     suspend fun settingsForYear(login: LoginData, year: Int): PupilCardSettings {
-        val response = api.getPupilCardSettings(
+        val data = api.getPupilCardSettings(
             PupilCardSettingsRequest(studyYear = year),
             login.cookie()
-        )
-        if (!response.status)
-            throw IOException(response.message ?: "API returned status=false")
-        saveYear(year, response.data)
-        return response.data
+        ).dataOrThrow()
+        saveYear(year, data)
+        return data
     }
 
     fun cachedSettingsForYear(year: Int): PupilCardSettings? = yearSettings.value[year]

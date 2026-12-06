@@ -4,7 +4,6 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
-import java.io.IOException
 
 class MessagesPagingSource(
     private val api: WebtopApi,
@@ -18,22 +17,18 @@ class MessagesPagingSource(
     ): LoadResult<Int, InboxMessage> {
         try {
             val nextPageNumber = params.key ?: 1
-            val response =
-                api.getMessagesInbox(
-                    MessagesInboxRequest(
-                        labelId = labelId,
-                        pageId = nextPageNumber,
-                        searchQuery = query
-                    ),
-                    cookie
-                )
-            if (!response.status) return LoadResult.Error(
-                IOException(response.message ?: response.errorDescription ?: "status=false")
-            )
+            val messages = api.getMessagesInbox(
+                MessagesInboxRequest(
+                    labelId = labelId,
+                    pageId = nextPageNumber,
+                    searchQuery = query
+                ),
+                cookie
+            ).dataOrThrow()
             return LoadResult.Page(
-                data = response.data,
+                data = messages,
                 prevKey = if (nextPageNumber <= 1) null else nextPageNumber - 1,
-                nextKey = if (response.data.size < ApiConfig.INBOX_PAGE_SIZE) null else nextPageNumber + 1
+                nextKey = if (messages.size < ApiConfig.INBOX_PAGE_SIZE) null else nextPageNumber + 1
             )
         } catch (e: CancellationException) {
             throw e

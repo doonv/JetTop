@@ -4,7 +4,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class DisciplineEventsRepository(
     private val api: WebtopApi = ApiClient.api,
@@ -20,15 +19,13 @@ class DisciplineEventsRepository(
     }
 
     suspend fun refresh(login: LoginData): Cached<DisciplineEvents> = withContext(Dispatchers.IO) {
-        val response = api.getDisciplineEvents(
+        val data = api.getDisciplineEvents(
             DisciplineEventsRequest(studentID = login.userId),
             login.cookie()
-        )
-        if (!response.status)
-            throw IOException(response.message ?: "API returned status=false")
+        ).dataOrThrow()
 
         val cached = Cached(
-            data = response.data,
+            data = data,
             updatedAt = System.currentTimeMillis()
         )
         cache.save(cached)

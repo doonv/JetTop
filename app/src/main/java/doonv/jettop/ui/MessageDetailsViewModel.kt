@@ -12,6 +12,7 @@ import doonv.jettop.data.AttachedFile
 import doonv.jettop.data.MessageDetails
 import doonv.jettop.data.MessageDetailsRequest
 import doonv.jettop.data.Settings
+import doonv.jettop.data.dataOrThrow
 import doonv.jettop.data.loginDataStore
 import doonv.jettop.data.settingsDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 class MessageDetailsViewModel(private val app: Application) : AndroidViewModel(app) {
     private val store = app.applicationContext.loginDataStore
@@ -43,18 +43,14 @@ class MessageDetailsViewModel(private val app: Application) : AndroidViewModel(a
                 val login = checkNotNull(store.data.first()) {
                     "Login required to load a message"
                 }
-                val response = ApiClient.api.getMessage(
+                ApiClient.api.getMessage(
                     MessageDetailsRequest(
                         filterId = 0,
                         isInBox = true,
                         messageId = messageId
                     ),
                     login.cookie()
-                )
-                if (!response.status)
-                    throw IOException(response.message ?: "API returned status=false")
-
-                response.data
+                ).dataOrThrow()
             }
         }
     }
