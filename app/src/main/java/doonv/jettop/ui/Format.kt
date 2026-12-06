@@ -24,17 +24,13 @@ fun rememberFullDateFormatter(): DateTimeFormatter {
 @SuppressLint("SimpleDateFormat")
 @Composable
 fun formatYear(year: Int): String {
-    val date = GregorianCalendar(
-        year, Calendar.JANUARY, 1,
-    ).time
-
-    val formatter = when (LocalDateType.current) {
-        DateType.Gregorian ->
-            SimpleDateFormat("y", ULocale.forLocale(LocalLocale.current.platformLocale))
-
-        DateType.Hebrew ->
-            SimpleDateFormat("y", "y=hebr", ULocale("he@calendar=hebrew"))
+    val dateType = LocalDateType.current
+    val locale = LocalLocale.current.platformLocale
+    return remember(year, dateType, locale) {
+        val formatter = when (dateType) {
+            DateType.Gregorian -> SimpleDateFormat("y", ULocale.forLocale(locale))
+            DateType.Hebrew -> SimpleDateFormat("y", "y=hebr", ULocale("he@calendar=hebrew"))
+        }
+        formatter.format(GregorianCalendar(year, Calendar.JANUARY, 1).time)
     }
-
-    return formatter.format(date)
 }

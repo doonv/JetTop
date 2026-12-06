@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 
@@ -56,7 +57,9 @@ fun JetTopTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-    val typography = if (useSystemFont) Typography else Typography.withFamily(GoogleSans)
+    val typography = remember(useSystemFont) {
+        if (useSystemFont) Typography else Typography.withFamily(GoogleSans)
+    }
 
     val highlightedFont = if (useSystemFont) {
         FontFamily.Default
