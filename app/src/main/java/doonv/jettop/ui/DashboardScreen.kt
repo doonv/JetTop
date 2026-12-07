@@ -66,7 +66,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.time.delay
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 fun DashboardScreen(
@@ -157,11 +159,19 @@ private fun Dashboard(
         else DateUtils.getRelativeTimeSpanString(lastUpdated, now, DateUtils.MINUTE_IN_MILLIS)
             .toString()
     }
+    val greetingRes = remember(now) {
+        when (Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).hour) {
+            in 5..11 -> R.string.greeting_morning
+            in 12..17 -> R.string.greeting_afternoon
+            in 18..21 -> R.string.greeting_evening
+            else -> R.string.greeting_night
+        }
+    }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.padding(8.dp), Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(R.string.greeting_morning, firstName),
+                    stringResource(greetingRes, firstName),
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(0.dp, 16.dp)

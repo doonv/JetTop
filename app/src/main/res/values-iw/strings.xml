@@ -25,6 +25,9 @@
     <string name="login_error_network">שגיאת רשת, נסה שוב.</string>
     <string name="login_error_missing_details">פרטי החשבון חסרים, אנא התחבר שוב.</string>
     <string name="greeting_morning">בוקר טוב, %1$s</string>
+    <string name="greeting_afternoon">צהריים טובים, %1$s</string>
+    <string name="greeting_evening">ערב טוב, %1$s</string>
+    <string name="greeting_night">לילה טוב, %1$s</string>
     <string name="just_now">רק עכשיו</string>
     <string name="last_updated">עודכן לאחרונה: %1$s.</string>
     <string name="discipline_events">אירועי שיעור</string>
