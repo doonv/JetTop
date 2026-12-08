@@ -283,7 +283,6 @@ private fun NavGraphBuilder.messagesGraph(
         composable<MessageDetailsPage> { entry ->
             val route = entry.toRoute<MessageDetailsPage>()
             val vm: MessageDetailsViewModel = viewModel()
-            LaunchedEffect(route.id) { vm.load(route.id) }
             MessageDetailsScreen(
                 modifier = modifier,
                 vm = vm,

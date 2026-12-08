@@ -6,7 +6,10 @@ import android.os.Environment
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import doonv.jettop.MessageDetailsPage
 import doonv.jettop.data.ApiClient
 import doonv.jettop.data.AttachedFile
 import doonv.jettop.data.MessageDetails
@@ -23,7 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class MessageDetailsViewModel(private val app: Application) : AndroidViewModel(app) {
+class MessageDetailsViewModel(private val app: Application, savedStateHandle: SavedStateHandle) : AndroidViewModel(app) {
     private val store = app.applicationContext.loginDataStore
     val state: StateFlow<UiState<MessageDetails>> field =
     MutableStateFlow<UiState<MessageDetails>>(UiState.Loading)
@@ -71,5 +74,10 @@ class MessageDetailsViewModel(private val app: Application) : AndroidViewModel(a
             runCatching { app.getSystemService(DownloadManager::class.java).enqueue(request) }
                 .onFailure { Log.e("MessageDetailsViewModel", "enqueue failed", it) }
         }
+    }
+
+    init {
+        val route = savedStateHandle.toRoute<MessageDetailsPage>()
+        load(route.id)
     }
 }
