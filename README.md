@@ -59,7 +59,7 @@ extract it, and install the extracted APK.
 - [x] Messages
   - [x] Details
     - [ ] Action buttons
-    - [ ] Contrast fix
+    - [x] Contrast fix
       - Should fix yellow highlights and such having awful contrast in dark mode.
   - [x] Downloads
   - [ ] Folders
