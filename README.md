@@ -75,7 +75,7 @@ extract it, and install the extracted APK.
   - [ ] Events outside of class
   - [ ] Private lessons
   - [x] Grades
-- [ ] Notifications
+- [x] Notifications
 - [x] Settings
   - [x] Gregorian/Hebrew dates
   - [ ] Rules
