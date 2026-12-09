@@ -114,8 +114,9 @@ private fun Dashboard(
     val schedule = (scheduleState as? UiState.Success)?.data
     val days = schedule?.data.orEmpty()
     val lastUpdated = schedule?.updatedAt
+    val today: DayOfWeek = LocalDate.now().dayOfWeek
     val pagerState = rememberPagerState(
-        pageCount = { days.size }, initialPage = when (LocalDate.now().dayOfWeek) {
+        pageCount = { days.size }, initialPage = when (today) {
             DayOfWeek.SUNDAY -> 0
             DayOfWeek.MONDAY -> 1
             DayOfWeek.TUESDAY -> 2
