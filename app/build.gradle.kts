@@ -28,6 +28,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GIT_REV", "\"${gitRev.get()}\"")
+        buildConfigField("boolean", "DEV_TOOLS", "${providers.gradleProperty("devTools").isPresent}")
     }
 
     signingConfigs {

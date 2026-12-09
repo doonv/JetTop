@@ -83,6 +83,7 @@ class JetTopMessagingService : FirebaseMessagingService() {
 
     @SuppressLint("MissingPermission") // areNotificationsEnabled() is false when POST_NOTIFICATIONS is denied.
     override fun onMessageReceived(message: RemoteMessage) {
+        if (BuildConfig.DEV_TOOLS) recordNotification(message.data)
         val manager = NotificationManagerCompat.from(this)
         if (!manager.areNotificationsEnabled()) return
         val title = message.data["title"] ?: return
@@ -151,14 +152,18 @@ internal suspend fun Context.updateFirebaseNotificationRegistration() {
     }
 }
 
-private fun Context.recordUnknownUrl(url: String) {
+private fun Context.recordUnknownUrl(url: String) =
+    appendJsonLine("unknown_urls.jsonl", JSONObject().put("url", url))
+
+private fun Context.recordNotification(data: Map<String, String>) =
+    appendJsonLine("notifications.jsonl", JSONObject().put("data", JSONObject(data)))
+
+private fun Context.appendJsonLine(fileName: String, entry: JSONObject) {
     val dir = getExternalFilesDir(null) ?: return
-    val entry = JSONObject()
-        .put("receivedAt", System.currentTimeMillis())
-        .put("url", url)
+    entry.put("receivedAt", System.currentTimeMillis())
     try {
-        File(dir, "unknown_urls.jsonl").appendText("$entry\n")
+        File(dir, fileName).appendText("$entry\n")
     } catch (e: IOException) {
-        Log.w(TAG, "Could not record unknown notification URL", e)
+        Log.w(TAG, "Could not write $fileName", e)
     }
 }
